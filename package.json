@@ -1,0 +1,47 @@
+{
+  "name": "vercel-ai-sdk-blockchainiq",
+  "version": "1.0.0",
+  "description": "Vercel AI SDK tools for the Blockchain IQ x402 pay-per-call crypto data API — agents pay in USDC on Base, per call, no API key. Includes a pre-trade digest builder that turns the paid data into a decision-ready risk summary.",
+  "main": "dist/index.js",
+  "directories": {
+    "example": "examples",
+    "test": "test"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "tsx examples/demo.ts",
+    "agent": "tsx examples/agent.ts"
+  },
+  "keywords": [
+    "vercel-ai-sdk",
+    "x402",
+    "blockchain-iq",
+    "usdc",
+    "base",
+    "ai-agents",
+    "crypto-data"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ai": "^7.0.187",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}
