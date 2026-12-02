@@ -91,6 +91,9 @@ export class PriceCapExceededError extends BlockchainIqError {
   }
 }
 
+// x402 v2 moves quotes, signatures and settlements as base64-encoded JSON
+// inside HTTP headers (PAYMENT-REQUIRED / -SIGNATURE / -RESPONSE), so all
+// three hops share this one codec.
 function decodeB64Json(value: string): Record<string, unknown> {
   return JSON.parse(Buffer.from(value, "base64").toString("utf-8"));
 }
@@ -100,6 +103,10 @@ function encodeB64Json(value: unknown): string {
 }
 
 function randomNonce(): `0x${string}` {
+  // The nonce is what makes an EIP-3009 authorization single-use: the
+  // token contract rejects a second settlement with the same (payer,
+  // nonce) pair. It must therefore be fresh CSPRNG output — never derived
+  // from the amount, the path, or a counter a quote could predict.
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return `0x${Array.from(bytes)
@@ -406,6 +413,9 @@ export class BlockchainIqClient {
       from: this.account.address,
       to: chosen.payTo as `0x${string}`,
       value: amountRaw,
+      // validAfter is backdated 60s to absorb clock skew between this
+      // machine and the facilitator; without it a slightly-fast payer
+      // clock would sign authorizations that are not yet valid.
       validAfter: String(now - 60),
       validBefore: String(now + timeoutSeconds),
       nonce: randomNonce(),

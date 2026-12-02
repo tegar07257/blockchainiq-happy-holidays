@@ -23,8 +23,21 @@
     "ai-agents",
     "crypto-data"
   ],
-  "author": "",
+  "author": "jhon77",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tegar07257/blockchainiq-happy-holidays.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tegar07257/blockchainiq-happy-holidays/issues"
+  },
+  "homepage": "https://github.com/tegar07257/blockchainiq-happy-holidays#readme",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "dependencies": {
     "ai": "^7.0.187",
     "viem": "^2.58.8",

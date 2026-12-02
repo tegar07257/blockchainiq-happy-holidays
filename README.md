@@ -1,5 +1,9 @@
 # Blockchain IQ tools for the Vercel AI SDK
 
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+![Node](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-enabled-3178C6.svg)
+
 **Contest:** Blockchain IQ — Happy Holidays Build Contest · **Slot: Vercel AI SDK**
 
 Give any Vercel AI SDK agent the ability to buy its own crypto market data.
@@ -11,6 +15,27 @@ settles it. The agent's wallet never sends a transaction and pays no gas.
 On top of the payment client, this package ships **9 ready-made AI SDK
 tools** and a **pre-trade digest builder** that folds the paid data into a
 compact, decision-ready risk summary.
+
+## What makes this different
+
+This client treats the 402 quote as **untrusted input** — a price and a
+recipient named by a remote server — and defends the payer's wallet
+accordingly:
+
+- a **hard price cap** checked in exact integer arithmetic *before* anything
+  is signed;
+- the payment **asset pinned** to the canonical Base USDC contract, so a
+  quote cannot redirect a signature to a different token;
+- **origin binding** — payments go only to the configured API origin, over
+  HTTPS (loopback excepted for local development), and redirects are
+  rejected, so the signed request is never sent to a different origin;
+- **settlement validation** — a transaction hash is only surfaced after the
+  facilitator's report checks out (success, network, payer).
+
+On top of that, the **pre-trade digest** is a pure function of the
+payloads it is given: the same inputs always render the same risk dial,
+movers, events and flags, so an agent's reasoning about market risk is
+reproducible rather than improvised.
 
 ## Quickstart (exactly what the demo does)
 
@@ -63,6 +88,39 @@ call bought was folded into this digest:
 - 1 high-importance event in the next 48h: US jobs report (2026-12-04 08:30 ET)
 
 _Market data and analysis, not investment advice._
+```
+
+## See it run
+
+The digest above is the real output of the live paid call. The payment
+machinery itself can be exercised with **no funds and no external
+network** — the
+offline suite drives the full 402 → sign → settle round trip against a
+mock server and cryptographically verifies the signature it produces.
+Actual output of `npm test`:
+
+```
+ RUN  v5.1.2
+
+ ✓ test/x402.test.ts > BlockchainIqClient > passes free resources through without paying
+ ✓ test/x402.test.ts > BlockchainIqClient > pays a 402 quote with a verifiable EIP-3009 signature and returns the settlement tx
+ ✓ test/x402.test.ts > BlockchainIqClient > refuses a quote above the price cap before signing anything
+ ✓ test/x402.test.ts > BlockchainIqClient > throws a clear error when a 402 carries no PAYMENT-REQUIRED header
+ ✓ test/x402.test.ts > BlockchainIqClient > surfaces non-402 HTTP errors with their status
+ ✓ test/x402.test.ts > BlockchainIqClient > throws when the PAYMENT-REQUIRED header is not valid base64 JSON
+ ✓ test/x402.test.ts > BlockchainIqClient > throws when the PAYMENT-REQUIRED header decodes to non-JSON text
+ ✓ test/x402.test.ts > BlockchainIqClient > refuses a quote naming an asset other than Base USDC
+ ✓ test/x402.test.ts > BlockchainIqClient > refuses to pay a foreign origin before any request is made
+ ✓ test/x402.test.ts > BlockchainIqClient > rejects a NaN price cap in the constructor
+ ✓ test/x402.test.ts > BlockchainIqClient > refuses an astronomically large quote via exact integer comparison
+ ✓ test/x402.test.ts > BlockchainIqClient > throws when the facilitator reports a failed settlement
+ ✓ test/x402.test.ts > BlockchainIqClient > rejects a cleartext-HTTP baseUrl but allows loopback HTTP
+ ✓ test/x402.test.ts > BlockchainIqClient > forbids redirects on both the quote and the signed request
+ ✓ test/x402.test.ts > buildPreTradeDigest > picks movers, merges events in order, and scores risk by the documented heuristic
+ ✓ test/x402.test.ts > buildPreTradeDigest > de-duplicates events and flags from extra payloads
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
 ```
 
 ## The 9 tools
